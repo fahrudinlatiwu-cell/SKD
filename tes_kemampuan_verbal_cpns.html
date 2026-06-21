@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulasi Tes Kemampuan Verbal CPNS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body { 
+            font-family: 'Inter', sans-serif; 
+        }
+        .timer-low { 
+            color: #ef4444; 
+            animation: pulse 1s infinite; 
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(1.05); }
+        }
+        /* Custom progress bar transitions */
+        .progress-bar {
+            transition: width 1s linear;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-800">
+    <div id="app" class="max-w-4xl mx-auto px-4 py-8">
+        
+        <!-- Start Screen -->
+        <div id="start-screen" class="bg-white rounded-2xl shadow-xl p-8 text-center max-w-2xl mx-auto border border-slate-100">
+            <div class="inline-flex p-3 bg-blue-50 text-blue-600 rounded-2xl mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+            </div>
+            <h1 class="text-3xl font-extrabold text-slate-900 mb-2">Tes Kemampuan Verbal CPNS</h1>
+            <p class="text-slate-500 mb-6">Uji kesiapan verbal Anda dengan simulasi waktu nyata</p>
+            
+            <div class="space-y-4 text-left text-slate-600 mb-8 max-w-md mx-auto bg-slate-50 p-6 rounded-xl border border-slate-150">
+                <p class="font-bold text-slate-700">📋 Detail & Aturan Simulasi:</p>
+                <ul class="space-y-3">
+                    <li class="flex items-center">
+                        <span class="w-2 h-2 bg-blue-600 rounded-full mr-3"></span>
+                        <span><strong>Jumlah Soal:</strong> 20 Soal Pilihan Ganda</span>
+                    </li>
+                    <li class="flex items-center">
+                        <span class="w-2 h-2 bg-blue-600 rounded-full mr-3"></span>
+                        <span><strong>Materi:</strong> Analogi, Silogisme, & Analitis</span>
+                    </li>
+                    <li class="flex items-center">
+                        <span class="w-2 h-2 bg-blue-600 rounded-full mr-3"></span>
+                        <span><strong>Waktu:</strong> 5 Menit (300 Detik)</span>
+                    </li>
+                    <li class="flex items-center">
+                        <span class="w-2 h-2 bg-blue-600 rounded-full mr-3"></span>
+                        <span><strong>Sistem Navigasi:</strong> Bebas (Bisa lompat & ganti jawaban)</span>
+                    </li>
+                </ul>
+            </div>
+            <button id="start-btn" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 px-10 rounded-xl transition-all shadow-lg shadow-blue-250 hover:shadow-blue-350 transform hover:-translate-y-0.5">
+                Mulai Tes Sekarang
+            </button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="hidden">
+            <div class="flex flex-col md:flex-row gap-6">
+                <!-- Main Question Area -->
+                <div class="flex-1">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden mb-4">
+                        <!-- Header with Timer and Progress Bar -->
+                        <div class="bg-slate-50 p-5 border-b border-slate-100">
+                            <div class="flex justify-between items-center mb-3">
+                                <span class="text-xs font-bold text-blue-600 bg-blue-50 px-3 py-1.5 rounded-full uppercase tracking-wider" id="question-category">Kategori</span>
+                                <div class="flex items-center gap-2">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    <div id="timer" class="text-xl font-bold text-slate-700 tabular-nums">05:00</div>
+                                </div>
+                            </div>
+                            <!-- Visual Progress Bar for Time -->
+                            <div class="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
+                                <div id="timer-progress" class="bg-blue-600 h-1.5 progress-bar w-full"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Question content -->
+                        <div id="question-container" class="p-6">
+                            <h2 class="text-lg font-semibold text-slate-900 leading-relaxed mb-6" id="question-text">Memuat pertanyaan...</h2>
+                            <div class="space-y-3" id="options-container">
+                                <!-- Options are injected here dynamically -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Navigation Action Buttons -->
+                    <div class="flex justify-between items-center">
+                        <button id="prev-btn" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-250 font-semibold py-2.5 px-5 rounded-xl transition-all disabled:opacity-40 disabled:hover:bg-white flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                            </svg>
+                            Sebelumnya
+                        </button>
+                        <button id="finish-btn" class="bg-rose-500 hover:bg-rose-600 text-white font-semibold py-2.5 px-6 rounded-xl transition-all shadow-md shadow-rose-100 hover:shadow-rose-200">
+                            Selesai Tes
+                        </button>
+                        <button id="next-btn" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 px-5 rounded-xl transition-all disabled:opacity-40 disabled:hover:bg-blue-600 flex items-center gap-2">
+                            Selanjutnya
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Navigation Sidebar -->
+                <div class="w-full md:w-64">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sticky top-6">
+                        <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4 text-center">Navigasi Soal</h3>
+                        <div class="grid grid-cols-5 md:grid-cols-4 gap-2" id="nav-grid">
+                            <!-- Nav buttons injected here -->
+                        </div>
+                        <div class="mt-5 pt-4 border-t border-slate-100 text-xs text-slate-400 space-y-2">
+                            <div class="flex items-center gap-2">
+                                <div class="w-3.5 h-3.5 bg-blue-600 rounded"></div>
+                                <span>Sudah Dijawab</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <div class="w-3.5 h-3.5 bg-white border border-slate-200 rounded"></div>
+                                <span>Belum Dijawab</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <div class="w-3.5 h-3.5 bg-white border-2 border-blue-600 rounded"></div>
+                                <span>Soal Aktif</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden max-w-2xl mx-auto">
+            <div class="bg-white rounded-2xl shadow-xl p-8 border border-slate-100 text-center">
+                <div class="inline-flex p-3 bg-emerald-50 text-emerald-600 rounded-2xl mb-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                
+                <h1 class="text-3xl font-extrabold text-slate-900 mb-2">Simulasi Selesai</h1>
+                <p class="text-slate-500 mb-8">Berikut adalah rincian performa nilai ujian Anda</p>
+                
+                <div class="flex flex-col md:flex-row justify-center items-center gap-8 mb-8 bg-slate-50 p-6 rounded-2xl border border-slate-100">
+                    <div class="relative w-36 h-36">
+                        <svg class="w-full h-full transform -rotate-95" viewBox="0 0 36 36">
+                            <path class="text-slate-200" stroke-width="3.5" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            <path id="score-circle" class="text-blue-600 transition-all duration-1000 ease-out" stroke-width="3.5" stroke-dasharray="0, 100" stroke-linecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col justify-center items-center">
+                            <span class="text-3xl font-extrabold text-slate-900" id="score-text">0%</span>
+                            <span class="text-xs text-slate-400 font-medium">Akurasi</span>
+                        </div>
+                    </div>
+                    
+                    <div class="text-left space-y-3 w-full md:w-auto">
+                        <div class="flex items-center justify-between gap-8 py-1.5 px-3 bg-emerald-50 text-emerald-800 rounded-lg">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 bg-emerald-500 rounded-full"></span>
+                                <span class="text-sm font-medium">Benar:</span>
+                            </div>
+                            <span id="correct-count" class="font-extrabold text-lg">0</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-8 py-1.5 px-3 bg-rose-50 text-rose-800 rounded-lg">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 bg-rose-500 rounded-full"></span>
+                                <span class="text-sm font-medium">Salah:</span>
+                            </div>
+                            <span id="wrong-count" class="font-extrabold text-lg">0</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-8 py-1.5 px-3 bg-slate-100 text-slate-700 rounded-lg">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 bg-slate-400 rounded-full"></span>
+                                <span class="text-sm font-medium">Kosong:</span>
+                            </div>
+                            <span id="empty-count" class="font-extrabold text-lg">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="restart-btn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 px-8 rounded-xl transition-all shadow-md shadow-blue-100 inline-flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 12H16" />
+                    </svg>
+                    Ulangi Simulasi
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            // ANALOGI
+            { type: "Analogi", q: "KAKAKTUA : MERPATI", options: ["Gurame : Kakap", "Gajah : Semut", "Elang : Belalang", "Hiu : Paus", "Singa : Naga"], a: 0 },
+            { type: "Analogi", q: "BELAJAR : PANDAI", options: ["Cetak : Kertas", "Berpikir : Arif", "Potret : Kamera", "Litografi : Batu", "Membaca : Buku"], a: 1 },
+            { type: "Analogi", q: "KILOGRAM : BERAT", options: ["Jam : Detik", "Meter : Panjang", "Derajat : Temperatur", "Liter : Volume", "Newton : Gaya"], a: 1 },
+            { type: "Analogi", q: "MATAHARI : TERANG", options: ["Malam : Gelap", "Lampu : Sinar", "Air : Jernih", "Api : Panas", "Es : Dingin"], a: 3 },
+            { type: "Analogi", q: "SUPIR : MOBIL", options: ["Pesawat : Pilot", "Masinis : Kereta Api", "Andong : Kusir", "Nahkoda : Kapal", "Sepeda : Motor"], a: 1 },
+            { type: "Analogi", q: "KUMAN : PENYAKIT", options: ["Api : Kebakaran", "Asap : Polusi", "Hujan : Banjir", "Lampu : Terang", "Makan : Kenyang"], a: 0 },
+            
+            // SILOGISME
+            { type: "Silogisme", q: "Semua mahasiswa harus berpakaian rapi. Sebagian orang yang berpakaian rapi adalah dosen.", options: ["Semua mahasiswa adalah dosen", "Sebagian mahasiswa adalah dosen", "Dosen harus berpakaian rapi", "Semua dosen bukan mahasiswa", "Tidak dapat disimpulkan"], a: 4 },
+            { type: "Silogisme", q: "Jika hari ini hujan, maka jalanan basah. Hari ini jalanan tidak basah.", options: ["Hari ini hujan", "Hari ini tidak hujan", "Jalanan basah karena hujan", "Mungkin hari ini hujan", "Kemarin hujan"], a: 1 },
+            { type: "Silogisme", q: "Semua mamalia menyusui anaknya. Paus adalah mamalia.", options: ["Paus tidak menyusui", "Semua yang menyusui adalah paus", "Paus menyusui anaknya", "Paus hidup di air", "Beberapa paus mamalia"], a: 2 },
+            { type: "Silogisme", q: "Sebagian guru adalah atlet. Semua atlet berbadan sehat.", options: ["Sebagian guru berbadan sehat", "Semua guru berbadan sehat", "Semua atlet adalah guru", "Hanya guru yang berbadan sehat", "Guru tidak sehat"], a: 0 },
+            { type: "Silogisme", q: "Setiap anggota klub X adalah pemain tenis. Beberapa pemain tenis adalah pemain golf.", options: ["Beberapa anggota klub X adalah pemain golf", "Semua pemain golf adalah anggota klub X", "Tidak ada pemain golf anggota klub X", "Beberapa pemain golf bukan pemain tenis", "Tidak dapat disimpulkan"], a: 4 },
+            { type: "Silogisme", q: "Semua kayu adalah tumbuhan. Sebagian kayu sangat keras.", options: ["Semua tumbuhan adalah kayu", "Sebagian tumbuhan sangat keras", "Semua tumbuhan sangat keras", "Tidak ada kayu yang keras", "Semua yang keras adalah kayu"], a: 1 },
+            
+            // ANALITIS
+            { type: "Analitis", q: "Lima orang siswa (A, B, C, D, E) sedang mengantre. A berada di depan B. C berada di belakang D. E berada di tengah-tengah antara A dan C. Jika D berada paling depan, siapakah yang di urutan kedua?", options: ["A", "B", "C", "D", "E"], a: 0 },
+            { type: "Analitis", q: "Di sebuah meja bundar, 4 orang duduk. Adi berseberangan dengan Budi. Citra di sebelah kanan Adi. Di mana posisi Dodi?", options: ["Di sebelah kiri Adi", "Di sebelah kanan Budi", "Di sebelah kanan Citra", "Berseberangan dengan Citra", "Di antara Adi dan Citra"], a: 3 },
+            { type: "Analitis", q: "Tono lebih tinggi dari Tini. Tini lebih pendek dari Tana. Tana lebih tinggi dari Tono. Siapa yang paling pendek?", options: ["Tono", "Tini", "Tana", "Tono & Tini", "Sama tinggi"], a: 1 },
+            { type: "Analitis", q: "Urutan nilai ujian: Andi > Budi, Caca > Andi, Dedi < Budi. Siapa pemilik nilai tertinggi?", options: ["Andi", "Budi", "Caca", "Dedi", "Tidak bisa ditentukan"], a: 2 },
+            { type: "Analitis", q: "Lampu A menyala setiap 3 detik. Lampu B setiap 4 detik. Jika keduanya menyala bersamaan di detik ke-0, kapan mereka menyala bersamaan lagi?", options: ["7 detik", "10 detik", "12 detik", "15 detik", "24 detik"], a: 2 },
+            { type: "Analitis", q: "Enam buku disusun. Buku Sejarah di kiri buku Matematika. Buku Fisika di antara Sejarah dan Kimia. Jika Kimia di paling kiri, buku apa yang ada di urutan ketiga dari kiri?", options: ["Sejarah", "Matematika", "Fisika", "Kimia", "Biologi"], a: 2 },
+            { type: "Analitis", q: "Kota A lebih panas dari Kota B. Kota C lebih dingin dari Kota B. Kota D lebih panas dari Kota A. Mana kota terdingin?", options: ["Kota A", "Kota B", "Kota C", "Kota D", "Sama saja"], a: 2 },
+            { type: "Analitis", q: "Jika P > Q, R < S, dan Q > S. Urutan dari yang terbesar adalah...", options: ["P-Q-S-R", "P-S-Q-R", "R-S-Q-P", "P-R-Q-S", "Q-P-S-R"], a: 0 }
+        ];
+
+        class Quiz {
+            constructor() {
+                this.currentIndex = 0;
+                this.userAnswers = new Array(questions.length).fill(null);
+                this.totalTime = 300; // 5 Menit (300 Detik)
+                this.timeLeft = this.totalTime;
+                this.timerId = null;
+            }
+
+            init() {
+                // Registering DOM Event Listeners safely inside the initialization
+                document.getElementById('start-btn').addEventListener('click', () => this.start());
+                document.getElementById('prev-btn').addEventListener('click', () => this.prev());
+                document.getElementById('next-btn').addEventListener('click', () => this.next());
+                document.getElementById('finish-btn').addEventListener('click', () => {
+                    if (confirm("Apakah Anda yakin ingin menyelesaikan tes sekarang?")) {
+                        this.finish();
+                    }
+                });
+                document.getElementById('restart-btn').addEventListener('click', () => {
+                    location.reload();
+                });
+            }
+
+            start() {
+                document.getElementById('start-screen').classList.add('hidden');
+                document.getElementById('quiz-screen').classList.remove('hidden');
+                
+                // Render content first
+                this.renderQuestion();
+                this.renderNav();
+                
+                // Update timer immediately
+                this.updateTimerUI();
+                // Start Countdown
+                this.startTimer();
+            }
+
+            startTimer() {
+                if (this.timerId) clearInterval(this.timerId);
+                
+                this.timerId = setInterval(() => {
+                    this.timeLeft--;
+                    this.updateTimerUI();
+                    
+                    if (this.timeLeft <= 0) {
+                        clearInterval(this.timerId);
+                        this.finish();
+                    }
+                }, 1000);
+            }
+
+            updateTimerUI() {
+                const minutes = Math.floor(this.timeLeft / 60);
+                const seconds = this.timeLeft % 60;
+                const timerEl = document.getElementById('timer');
+                const progressEl = document.getElementById('timer-progress');
+                
+                // Formatted display
+                timerEl.innerText = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                // Progress bar updating (smooth decline)
+                const percentageRemaining = (this.timeLeft / this.totalTime) * 100;
+                progressEl.style.width = `${percentageRemaining}%`;
+                
+                // Visual warning indicators when less than 1 minute remains
+                if (this.timeLeft <= 60) {
+                    timerEl.classList.add('timer-low');
+                    progressEl.classList.replace('bg-blue-600', 'bg-rose-500');
+                } else {
+                    timerEl.classList.remove('timer-low');
+                    progressEl.classList.add('bg-blue-600');
+                }
+            }
+
+            renderQuestion() {
+                const q = questions[this.currentIndex];
+                document.getElementById('question-category').innerText = `Soal ${this.currentIndex + 1} - ${q.type}`;
+                document.getElementById('question-text').innerText = q.q;
+                
+                const container = document.getElementById('options-container');
+                container.innerHTML = '';
+                
+                q.options.forEach((opt, index) => {
+                    const button = document.createElement('button');
+                    const isSelected = this.userAnswers[this.currentIndex] === index;
+                    
+                    button.className = `w-full text-left p-4 rounded-xl border-2 transition-all flex items-center ${
+                        isSelected 
+                            ? 'border-blue-600 bg-blue-50 text-blue-800 font-semibold shadow-sm' 
+                            : 'border-slate-100 hover:border-blue-300 hover:bg-slate-50'
+                    }`;
+                    
+                    const optionLabel = String.fromCharCode(65 + index);
+                    button.innerHTML = `
+                        <span class="inline-flex items-center justify-center w-8 h-8 rounded-full ${
+                            isSelected ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 font-bold'
+                        } mr-3 text-sm flex-shrink-0 transition-colors">
+                            ${optionLabel}
+                        </span> 
+                        <span class="leading-relaxed text-sm md:text-base">${opt}</span>
+                    `;
+                    
+                    button.addEventListener('click', () => this.selectAnswer(index));
+                    container.appendChild(button);
+                });
+
+                // Prev/Next buttons management
+                document.getElementById('prev-btn').disabled = this.currentIndex === 0;
+                document.getElementById('next-btn').disabled = this.currentIndex === questions.length - 1;
+                
+                this.updateNavHighlight();
+            }
+
+            renderNav() {
+                const nav = document.getElementById('nav-grid');
+                nav.innerHTML = '';
+                questions.forEach((_, i) => {
+                    const btn = document.createElement('button');
+                    btn.id = `nav-${i}`;
+                    btn.innerText = i + 1;
+                    btn.className = this.getNavClass(i);
+                    btn.addEventListener('click', () => {
+                        this.currentIndex = i;
+                        this.renderQuestion();
+                    });
+                    nav.appendChild(btn);
+                });
+            }
+
+            getNavClass(i) {
+                let base = "h-11 w-full rounded-xl text-sm font-bold transition-all border-2 flex items-center justify-center ";
+                if (this.userAnswers[i] !== null) {
+                    return base + "bg-blue-600 border-blue-600 text-white shadow-sm hover:bg-blue-700 hover:border-blue-700";
+                }
+                return base + "bg-white border-slate-200 text-slate-500 hover:border-blue-400 hover:text-blue-600";
+            }
+
+            updateNavHighlight() {
+                questions.forEach((_, i) => {
+                    const btn = document.getElementById(`nav-${i}`);
+                    if (!btn) return;
+                    
+                    btn.className = this.getNavClass(i);
+                    if (this.currentIndex === i) {
+                        btn.classList.add('ring-4', 'ring-blue-100', 'border-blue-600');
+                    }
+                });
+            }
+
+            selectAnswer(index) {
+                this.userAnswers[this.currentIndex] = index;
+                this.renderQuestion();
+                this.renderNav();
+            }
+
+            next() {
+                if (this.currentIndex < questions.length - 1) {
+                    this.currentIndex++;
+                    this.renderQuestion();
+                }
+            }
+
+            prev() {
+                if (this.currentIndex > 0) {
+                    this.currentIndex--;
+                    this.renderQuestion();
+                }
+            }
+
+            finish() {
+                clearInterval(this.timerId);
+                let correct = 0;
+                let wrong = 0;
+                let empty = 0;
+
+                questions.forEach((q, i) => {
+                    if (this.userAnswers[i] === null) empty++;
+                    else if (this.userAnswers[i] === q.a) correct++;
+                    else wrong++;
+                });
+
+                const total = questions.length;
+                const percentage = Math.round((correct / total) * 100);
+
+                document.getElementById('quiz-screen').classList.add('hidden');
+                document.getElementById('result-screen').classList.remove('hidden');
+                
+                document.getElementById('correct-count').innerText = correct;
+                document.getElementById('wrong-count').innerText = wrong;
+                document.getElementById('empty-count').innerText = empty;
+                document.getElementById('score-text').innerText = `${percentage}%`;
+                
+                const circle = document.getElementById('score-circle');
+                
+                // Color formatting based on accuracy score
+                if (percentage < 50) {
+                    circle.classList.remove('text-blue-600', 'text-yellow-500');
+                    circle.classList.add('text-rose-500');
+                } else if (percentage < 75) {
+                    circle.classList.remove('text-blue-600', 'text-rose-500');
+                    circle.classList.add('text-yellow-500');
+                } else {
+                    circle.classList.remove('text-rose-500', 'text-yellow-500');
+                    circle.classList.add('text-emerald-500');
+                }
+                
+                // Trigger chart rotation animation
+                setTimeout(() => {
+                    circle.style.strokeDasharray = `${percentage}, 100`;
+                }, 100);
+            }
+        }
+
+        // Initialize quiz safely on window load
+        window.addEventListener('DOMContentLoaded', () => {
+            const quizInstance = new Quiz();
+            quizInstance.init();
+        });
+    </script>
+</body>
+</html>
